@@ -3,6 +3,8 @@
 // como tal: sem persistência, sem autenticação de usuário final, feito pra
 // ser apagado depois do teste.
 import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import {
@@ -15,6 +17,12 @@ import { STSClient, GetSessionTokenCommand } from '@aws-sdk/client-sts';
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Página web descartável (React + FaceLivenessDetectorCore) — só pra
+// isolar se uma falha é do SDK Android ou de algo na configuração
+// AWS/backend. Serve os arquivos já buildados em public/.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+app.use(express.static(path.join(__dirname, 'public')));
 
 const region = process.env.AWS_REGION ?? 'us-east-1';
 const longTermCredentials = {
